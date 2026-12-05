@@ -1,0 +1,125 @@
+body {
+	font-family: Arial, sans-serif;
+	background: #f3f6fb;
+	margin: 0;
+	padding: 12px;
+	color: #1b2a41;
+}
+
+.card {
+	background: #fff;
+	border-radius: 10px;
+	padding: 14px;
+	margin: 0 auto 12px;
+	max-width: 640px;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+}
+
+h2 {
+	margin: 0 0 10px;
+	color: #0b4f9c;
+	text-align: center;
+}
+
+input, select, button {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 11px;
+	margin: 5px 0;
+	font-size: 16px;
+	border: 1px solid #bcc7d6;
+	border-radius: 8px;
+}
+
+textarea {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 8px;
+	font-size: 15px;
+	border: 1px solid #bcc7d6;
+	border-radius: 8px;
+	margin: 4px 0;
+	font-family: inherit;
+}
+
+button {
+	background: #0b4f9c;
+	color: #fff;
+	border: 0;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+button.green { background: #1e8e5a; }
+button.purple { background: #8e44ad; }
+button.sm { width: auto; padding: 6px 12px; margin: 2px; font-size: 14px; }
+
+.bar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	max-width: 640px;
+	margin: 0 auto 10px;
+}
+
+.bar button { width: auto; padding: 8px 14px; background: #6b7a90; }
+
+.err { color: #c0392b; text-align: center; min-height: 18px; }
+
+#msg { max-width: 640px; margin: 8px auto; text-align: center; font-weight: bold; }
+
+.wrap { max-width: 640px; margin: 0 auto 12px; overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; }
+
+th, td { border: 1px solid #d5dce8; padding: 6px; text-align: center; font-size: 14px; }
+
+th { background: #e8f0fb; }
+
+td:first-child { text-align: left; min-width: 120px; }
+
+td input { width: 62px; padding: 7px; margin: 0; text-align: center; }
+
+.sk label { font-size: 12px; color: #555; display: block; margin-top: 6px; }
+.sk select, .sk input { padding: 7px; font-size: 14px; margin: 2px 0; }
+.skg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.pill { font-size: 12px; border-radius: 10px; padding: 2px 8px; background: #eee; }
+.pill.ok { background: #d4f4dd; color: #1e6b3a; }
+
+#umsg, #pmsg { background: #fff8e1; border-radius: 8px; padding: 8px; font-size: 15px; }
+#umsg:empty, #pmsg:empty { display: none; }
+
+#card { background: #fff; max-width: 640px; margin: 0 auto 12px; padding: 6px; }
+#card table { border-collapse: collapse; }
+#card td { font-size: 12px; }
+
+@media print {
+	body * { visibility: hidden; }
+	#card, #card * { visibility: visible; }
+	#card { position: absolute; left: 0; top: 0; width: 100%; }
+	.noprint { display: none; }
+}
+/* Block text highlighting & drag-copy across the portal */
+body, body * {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Allow typing inside inputs and textareas */
+input, textarea, select {
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  user-select: text !important;
+}
+
+/* Optional: Hide screen content if someone triggers unauthorized browser print */
+@media print {
+  body.no-print-lock * {
+    display: none !important;
+  }
+}

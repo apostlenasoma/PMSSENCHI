@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Pristine Montessori School Portal - Dashboard</title>
+	<link rel="stylesheet" href="style.css">
+	<script src="https://js.paystack.co/v2/inline.js"></script>
+</head>
+<body>
+	<div id="app">
+		<div class="bar"><b id="who"></b><button type="button" onclick="logout()">Log out</button></div>
+
+		<div id="adminBox" class="card" style="display:none">
+			<button type="button" class="green" onclick="toggleUsers()">Manage staff &amp; users (add / delete / reset)</button>
+			<button type="button" style="background:#d97706;margin-top:6px;" onclick="toggleSessionsPanel()">Manage academic sessions &amp; class promotion</button>
+		</div>
+
+		<div id="users" class="card" style="display:none">
+			<b>Add a staff / user account</b>
+			<input id="uname" placeholder="Full name e.g. Mrs Ada Okoro">
+			<select id="urole">
+				<option>Teacher</option>
+				<option>Admin</option>
+				<option>Student</option>
+			</select>
+			<input id="uadm" placeholder="Admission No. (for Student, e.g. PMS/2026/001)" autocapitalize="characters">
+			<input id="upass" placeholder="Password (leave empty to auto-generate)" autocomplete="off">
+			<div id="ucls"></div>
+			<button type="button" onclick="addUserUI()">Create account</button>
+			<p id="umsg"></p>
+			<input id="rpass" placeholder="New password for Reset (leave empty to auto-generate)" autocomplete="off">
+			<div class="wrap" id="ulist"></div>
+		</div>
+
+		<div id="sessPanel" class="card" style="display:none">
+			<h3>Academic Sessions &amp; End-of-Year Promotion</h3>
+			<p id="smsg" class="msg" style="background:#fff8e1;border-radius:6px;padding:6px;"></p>
+
+			<div style="border-top:1px solid #e2e8f0;padding-top:10px;margin-top:8px;">
+				<label><b>1. Create New Academic Session</b></label>
+				<input id="newSessInput" placeholder="e.g. 2027/2028" maxlength="9">
+				<label style="display:inline-flex;align-items:center;font-size:14px;margin:4px 0;">
+					<input type="checkbox" id="makeSessActive" checked style="width:auto;margin:0 6px 0 0;"> Set as active school session immediately
+				</label>
+				<button type="button" class="green" onclick="createSessionUI()">Create Session</button>
+			</div>
+
+			<div style="border-top:1px solid #e2e8f0;padding-top:10px;margin-top:12px;">
+				<label><b>2. Switch Active School-Wide Session</b></label>
+				<select id="activeSessSelect"></select>
+				<button type="button" style="background:#d97706;" data-t="Set Selected Session as Active" onclick="switchActiveSessionUI(this)">Set Selected Session as Active</button>
+			</div>
+
+			<div style="border-top:1px solid #e2e8f0;padding-top:10px;margin-top:12px;">
+				<label><b>3. End-of-Session Class Promotion</b></label>
+				<p style="font-size:13px;color:#475569;margin:4px 0;">Moves pupils up one class (CRECHE &rarr; PRE-KG &rarr; KG1 &rarr; ... &rarr; SS3 &rarr; GRADUATED).</p>
+				<input id="retainAdms" placeholder="Optional: Admission Nos to retain (comma-separated, e.g. PMS/012, PMS/045)">
+				<button type="button" style="background:#c0392b;" data-t="Promote All Students to Next Class" onclick="promoteStudentsUI(this)">Promote All Students to Next Class</button>
+			</div>
+		</div>
+
+		<div id="archBanner" class="card" style="display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;text-align:center;font-weight:bold;padding:8px;"></div>
+
+		<div id="staffControls" class="card" style="display:none">
+			<select id="cls" onchange="changed('cls')"></select>
+			<select id="sub" onchange="changed('sub')"></select>
+			<select id="sess" onchange="changed('sess')"></select>
+			<select id="term" onchange="changed('term')"></select>
+			<button type="button" onclick="loadStudents()">Load students (enter scores)</button>
+			<button type="button" class="purple" onclick="loadSkills()">Skills, attendance &amp; comments</button>
+			<button type="button" class="green" onclick="listReports()">Report cards</button>
+			<button type="button" onclick="toggleCbtStaff()">CBT Exam Setup (JSS1–SS3)</button>
+		</div>
+
+		<div id="cbtStaffBox" class="card" style="display:none">
+			<h3>CBT Exam &amp; 60-Question Setup (JSS1 – SS3)</h3>
+			<p style="font-size:13px;margin:4px 0 8px;">Select Class (JSS1–SS3), Subject, Session, and Term above, then set exam duration/status or upload 60 objective questions (EOB = 40 marks, rounded up; ETH = 20 marks manual).</p>
+			<label>Duration (Minutes)</label>
+			<input id="cbtDur" type="number" value="45" min="5" max="180">
+			<label>Exam Status</label>
+			<select id="cbtActive">
+				<option value="TRUE">Active (Visible to Students)</option>
+				<option value="FALSE">Inactive (Hidden)</option>
+			</select>
+			<button type="button" class="green" onclick="saveCbtConfigUI()">Save CBT Exam Settings</button>
+			<hr style="margin:12px 0;">
+			<label>Upload / Replace Questions (JSON array or pipe-separated lines: <code>Question | Option A | Option B | Option C | Option D | Correct(A/B/C/D)</code>)</label>
+			<textarea id="cbtBulk" rows="8" style="width:100%;font-family:monospace;font-size:12px;" placeholder="What is the SI unit of force? | Joule | Newton | Watt | Pascal | B"></textarea>
+			<button type="button" class="purple" onclick="uploadCbtQuestionsUI()">Upload Questions to Sheet</button>
+			<p id="cbtStaffMsg" class="msg"></p>
+		</div>
+
+		<div id="studentControls" class="card" style="display:none">
+			<b>My Term Result &amp; Report Card</b>
+			<select id="ssess" onchange="onStudentTermChange()"></select>
+			<select id="sterm" onchange="onStudentTermChange()"></select>
+			<button type="button" class="green" onclick="viewMyCard()">View my report card</button>
+		</div>
+
+		<div id="cbtStudentBox" class="card" style="display:none">
+			<h3>CBT Objective Examination (60 Questions = 40 Marks EOB)</h3>
+			<div id="cbtLobby">
+				<label>Available CBT Subject</label>
+				<select id="cbtExamSelect"></select>
+				<p id="cbtExamInfo" style="margin:6px 0;font-weight:bold;"></p>
+				<button type="button" class="green" id="cbtStartBtn" onclick="startCbtUI()">Start CBT Exam</button>
+			</div>
+
+			<div id="cbtRunner" style="display:none">
+				<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1b365d;color:#fff;border-radius:6px;margin-bottom:10px;">
+					<b id="cbtHeaderTitle">CBT Exam</b>
+					<span id="cbtTimer" style="font-size:18px;font-weight:bold;background:#c0392b;padding:4px 10px;border-radius:4px;">00:00</span>
+				</div>
+				<div id="cbtProgress" style="font-size:13px;margin-bottom:8px;font-weight:bold;"></div>
+				<div id="cbtQuestionStage" style="padding:10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;"></div>
+				<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+					<button type="button" onclick="cbtNav(-1)">Previous</button>
+					<button type="button" onclick="cbtNav(1)">Next</button>
+					<button type="button" class="green" onclick="confirmSubmitCbt()">Submit CBT Exam</button>
+				</div>
+				<div id="cbtPalette" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:4px;margin-top:12px;"></div>
+			</div>
+
+			<div id="cbtResultBox" style="display:none;margin-top:10px;padding:12px;border:2px solid #16a34a;border-radius:6px;background:#f0fdf4;"></div>
+		</div>
+
+		<div id="feeBox" class="card" style="display:none">
+			<h3>Pay School Fees (Paystack)</h3>
+			<p id="ffeeInfo" style="margin:4px 0 10px;font-weight:bold;"></p>
+			<label>Payer / Student Name</label>
+			<input id="fname" type="text">
+			<label>Email Address (for receipt)</label>
+			<input id="femail" type="email" placeholder="parent@example.com">
+			<label>School Fee Amount (NGN)</label>
+			<input id="famt" type="number" readonly>
+			<button type="button" class="green" onclick="payFees()">Pay Now</button>
+			<p id="pmsg" class="msg"></p>
+		</div>
+
+		<div class="wrap" id="list"></div>
+		<div class="card" id="saveBox" style="display:none"><button type="button" onclick="save()">Save scores</button></div>
+		<div class="wrap" id="sk"></div>
+		<div class="card" id="skSave" style="display:none"><button type="button" class="purple" onclick="saveSkills()">Save skills, attendance &amp; comments</button></div>
+		<div class="wrap" id="rep"></div>
+		<div id="card"></div>
+		<p id="msg"></p>
+	</div>
+
+		<script src="script.js?v=4"></script>
+</body>
+</html>
